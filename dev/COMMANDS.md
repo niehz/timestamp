@@ -14,7 +14,7 @@
 |---|---|
 | `npm run verify` | 完整验收 = 静态校验(`lint`) + 模块加载冒烟(`test:load`) + 单元测试(`test`) |
 | `npm run lint` | 仅静态校验（见 §2，共 5 项） |
-| `npm test` | 仅单元测试（当前 136 项，node:test） |
+| `npm test` | 仅单元测试（当前 152 项，node:test） |
 
 ## 2. 静态校验（validate.mjs）
 
@@ -49,7 +49,8 @@ node dev/scripts/validate.mjs [--checks=js,plugin,html,i18n,split,build] [--json
 
 发布目录约定：
 
-- `web/build` 供桌面壳与 PWA；`dist/utools` 仅供 uTools 商店上传；两者均不入库（gitignore）。
+- `web/build` 供桌面壳与 PWA，**随发版提交入库**（该目录受 Git 跟踪，镜像与根目录需保持一致）。
+- `dist/`（含 `dist/utools` 与插件包）仅供 uTools 商店上传与 Release 资产，不入库（gitignore）。
 - 发布产物文件名规则：`timestamp-toolkit-v<plugin.json.version>.zip`。
 
 ## 4. 测试
@@ -94,9 +95,10 @@ node dev/scripts/validate.mjs [--checks=js,plugin,html,i18n,split,build] [--json
 变更代码 / 升版本（plugin.json、package.json、js/core.js 的 BUILD、web/electron/package.json+lock）
   → npm run build:web            # 同步桌面壳镜像（内容变则刷新缓存戳）
   → npm run build:utools:zip     # 重建投稿目录 + 打插件包 dist/timestamp-toolkit-<v>.zip
-  → npm run verify               # lint + 加载冒烟 + 136 单测
+  → npm run verify               # lint + 加载冒烟 + 152 单测
   → 更新商店资料 store/（新建 store/vX.Y.Z/：release-notes.md + images/，并改 store/README.md 头部版本）
-  → git 提交 → 打 tag vX.Y.Z → 推送 main 与 tag
+  → git 提交并推送发布分支 → PR 合并到 main（保护分支，勿直接 push）
+  → 在发布分支的 release commit 上打 tag vX.Y.Z 并推送 tag
   → gh release create vX.Y.Z --notes-file <body.md>
   → gh release upload vX.Y.Z dist/timestamp-toolkit-v<v>.zip \\
                               web/electron/release/timestamp-converter-setup-<v>.exe \\
