@@ -76,3 +76,14 @@ test('normalizeEnterPayload: 既有日期不再被剥成数字时间戳', () => 
   const r2 = norm(call, '2026-09-13');
   assert.equal(r2.kind, 'date');
 });
+
+test('normalizeEnterPayload: 数组载荷按元素挑选，不回退 String 拼接破坏语义', () => {
+  const { call } = createFresh();
+  assert.deepEqual(norm(call, ['1700000000']), { kind: 'ts', value: '1700000000', tab: 'sec' });
+  assert.deepEqual(norm(call, ['  ', '1700000000', ' 09:18:09']), { kind: 'ts', value: '1700000000', tab: 'sec' });
+  const r = norm(call, ['2026-09-13 12:00:00']);
+  assert.equal(r.kind, 'date');
+  assert.deepEqual(norm(call, []), { kind: 'empty' });
+  const r2 = norm(call, [' 09:18:09', ':09']);
+  assert.equal(r2.kind, 'clipboard');
+});

@@ -87,7 +87,7 @@ function saveSysSettings() {
 }
 
 let lang = 'zh';
-const BUILD = 'v1.0.4';
+const BUILD = 'v1.0.5';
 let currentTab = 'sec';
 let inputTzCustom = false;
 let paused = false;

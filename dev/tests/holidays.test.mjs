@@ -71,6 +71,27 @@ test('holidays: 2026 法定节假日与调休', () => {
   }
 });
 
+test('holidays: 2027 法定节假日与调休', () => {
+  const off27 = {
+    '1-1': '元旦', '1-3': null,
+    '2-5': '除夕', '2-6': '春节', '2-13': null,
+    '4-3': '清明', '4-5': null,
+    '5-1': '劳动节', '5-5': null,
+    '6-9': '端午',
+    '9-15': '中秋',
+    '10-1': '国庆节', '10-7': null,
+  };
+  for (const [md, name] of Object.entries(off27)) {
+    const [m, d] = md.split('-').map(Number);
+    const r = mark(2027, m, d);
+    assert.equal(r.type, 'off', `2027-${m}-${d} 应为法定休`);
+    assert.equal(r.name, name, `2027-${m}-${d} 标签应为 ${name}`);
+  }
+  for (const [m, d] of [[1, 31], [2, 14], [5, 8], [9, 26], [10, 9]]) {
+    assert.equal(mark(2027, m, d).type, 'work', `2027-${m}-${d} 应为调休上班`);
+  }
+});
+
 test('holidays: 2024 除夕为非法定节假日（鼓励休息）', () => {
   // 2024 国务院仅"鼓励"除夕调休，非法定 → 判为节日而非休
   const r = mark(2024, 2, 9);
@@ -113,11 +134,11 @@ test('holidays: 除夕判定依据为次日正月初一', () => {
 });
 
 test('holidays: 无年度数据年份的降级行为', () => {
-  // 2027：无法定表 → 元旦/国庆按公历节日（fest）显示，非法定
-  assert.equal(mark(2027, 1, 1).type, 'fest');
-  assert.equal(mark(2027, 1, 1).name, '元旦');
-  assert.equal(mark(2027, 10, 1).name, '国庆节');
-  assert.equal(mark(2027, 5, 9).type, 'none');
+  // 2028：无法定表 → 元旦/国庆按公历节日（fest）显示，非法定
+  assert.equal(mark(2028, 1, 1).type, 'fest');
+  assert.equal(mark(2028, 1, 1).name, '元旦');
+  assert.equal(mark(2028, 10, 1).name, '国庆节');
+  assert.equal(mark(2028, 5, 9).type, 'none');
   // 1900 下限前后：无法定/公历节日，农历节日范围外
   assert.equal(mark(1900, 1, 1).type, 'none');
   assert.equal(mark(2100, 12, 31).type, 'none');
@@ -131,9 +152,9 @@ test('holidays: 无年度数据年份的降级行为', () => {
 });
 
 test('holidays: 年度节假日/调休天数与国务院公告一致', () => {
-  const offDays = { 2024: 30, 2025: 28, 2026: 33 };
-  const workDays = { 2024: 8, 2025: 5, 2026: 6 };
-  for (const y of [2024, 2025, 2026]) {
+  const offDays = { 2024: 30, 2025: 28, 2026: 33, 2027: 29 };
+  const workDays = { 2024: 8, 2025: 5, 2026: 6, 2027: 5 };
+  for (const y of [2024, 2025, 2026, 2027]) {
     let off = 0, work = 0;
     for (let mo = 1; mo <= 12; mo++) {
       const dim = new Date(Date.UTC(y, mo, 0)).getUTCDate();
